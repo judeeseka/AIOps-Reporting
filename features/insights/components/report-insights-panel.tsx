@@ -96,7 +96,7 @@ function InsightCards({
           return (
             <li className="insight-card is-neutral" key={index}>
               {kind === "limitation" ? (
-                <details className="insight-more">
+                <details open className="insight-more">
                   <summary>Limitation {index + 1}</summary>
                   <p>{text}</p>
                 </details>
@@ -326,7 +326,9 @@ function InsightSection({
       {expandable ? (
         <details className="insights-collapsible-section">
           {heading}
-          {helperText ? <p className="insights-section-hint">{helperText}</p> : null}
+          {helperText ? (
+            <p className="insights-section-hint">{helperText}</p>
+          ) : null}
           {children}
         </details>
       ) : (
@@ -335,7 +337,9 @@ function InsightSection({
             <h4>{title}</h4>
             {count !== undefined ? <CountBadge count={count} /> : null}
           </div>
-          {helperText ? <p className="insights-section-hint">{helperText}</p> : null}
+          {helperText ? (
+            <p className="insights-section-hint">{helperText}</p>
+          ) : null}
           {children}
         </>
       )}
@@ -422,7 +426,7 @@ export function ReportInsightsPanel({
         <InsightSection
           title="Report limitations"
           count={limitationsCount}
-          expandable
+          // expandable
         >
           <InsightCards value={insights.limitations} kind="limitation" />
         </InsightSection>
