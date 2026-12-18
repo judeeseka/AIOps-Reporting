@@ -392,3 +392,48 @@ h1, h2, p { margin-top: 0; }
 .sign-in-form button:disabled, .sign-in-form input:disabled { cursor: not-allowed; opacity: .55; }
 .sign-in-error { margin: 5px 0 0; color: #a6493d; font-size: 10px; line-height: 1.5; }
 .auth-footnote { margin: 18px 0 0; color: #9a9f98; font-size: 9px; text-align: center; }
+
+/* Readable dashboard type scale. The previous 7–10px utility copy was too
+   small for the dense reporting cards, especially on laptop and mobile. */
+:root { --font-body: var(--font-geist-sans), Arial, Helvetica, sans-serif; }
+body { font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.page-description, .department-card > p { color: #68716a; font-size: 13px; line-height: 1.65; }
+.section-intro > p, .card-foot, .sales-data-caption, .delivery-data-caption, .people-ops-caption { color: #6f776f; font-size: 11px; }
+.report-data-heading h2, .sales-overview-heading h3, .delivery-overview-heading h3, .people-ops-heading h3, .report-insights-heading h3 { font-size: 21px; }
+.report-state-badge, .report-partial-note, .report-empty-note, .report-data-message { font-size: 12px; }
+.report-metadata-grid dt { color: #68716a; font-size: 11px; }
+.report-metadata-grid dd { font-size: 12px; }
+.source-status-heading h3 { font-size: 13px; }
+.source-status-heading > span, .source-status-name, .source-status-label { color: #606a61; font-size: 11px; }
+.source-status-card p, .source-status-card small { color: #69726a; font-size: 10px; line-height: 1.5; }
+.sales-state-message, .delivery-state-message, .people-ops-state-message { color: #68716a; font-size: 12px; line-height: 1.6; }
+.sales-kpi-card, .delivery-kpi-card, .people-ops-kpi-card { min-height: 106px; justify-content: flex-start; gap: 10px; padding: 14px; }
+.sales-kpi-card > span, .delivery-kpi-card > span, .people-ops-kpi-card > span {
+  display: block; overflow: visible; color: #5f695f; font-size: 12px; font-weight: 500; line-height: 1.4; text-overflow: clip; white-space: normal;
+}
+.sales-kpi-card > strong, .delivery-kpi-card > strong, .people-ops-kpi-card > strong {
+  color: #293c30; font-size: clamp(20px, 2.2vw, 26px); font-variant-numeric: tabular-nums; font-weight: 650; letter-spacing: -.45px; line-height: 1.2;
+}
+.sales-kpi-card > small, .delivery-kpi-card > small, .people-ops-kpi-card > small, .metric-complete-note, .metric-incomplete-note { color: #69726a; font-size: 10px; line-height: 1.45; }
+.people-ops-kpi-card.is-unavailable > strong { color: #68716a; font-size: 17px; }
+.sales-additional-metrics h4, .revenue-source-heading h4, .team-load-heading h4, .new-hire-department-heading h4, .insights-subsection h4 { color: #414b42; font-size: 12px; }
+.sales-additional-metrics dt, .revenue-source-list li > span, .team-load-name, .new-hire-department-name { color: #606a61; font-size: 11px; }
+.sales-additional-metrics dd, .revenue-source-list li > strong, .team-load-list li > strong, .new-hire-department-list li > strong { font-size: 12px; }
+.budget-context dt, .team-load-heading p, .new-hire-department-heading p { color: #68716a; font-size: 10px; line-height: 1.5; }
+.budget-context dd { font-size: 12px; }
+.delivery-limitation, .headcount-department-note, .people-ops-limitation { color: #655d49; font-size: 11px; line-height: 1.65; }
+.insights-status { font-size: 10px; }
+.insights-executive-summary { font-size: 13px; line-height: 1.75; }
+.insights-list-item { color: #4f5a50; font-size: 12px; line-height: 1.65; }
+.insights-item-heading strong { font-size: 12px; }
+.insights-item-tag { font-size: 9px; }
+.insights-list-item small, .insights-summary-list dt, .insights-summary-list dd, .insights-summary-text, .insights-empty-note { color: #657066; font-size: 10px; line-height: 1.55; }
+
+@media (max-width: 600px) {
+  .sales-kpi-card, .delivery-kpi-card, .people-ops-kpi-card { min-height: 104px; padding: 12px; }
+  .sales-kpi-card > span, .delivery-kpi-card > span, .people-ops-kpi-card > span { font-size: 11px; }
+  .sales-kpi-card > strong, .delivery-kpi-card > strong, .people-ops-kpi-card > strong { font-size: clamp(19px, 5vw, 23px); }
+  .people-ops-kpi-card.is-unavailable > strong { font-size: 15px; }
+  .source-status-heading > span, .report-metadata-grid dt { font-size: 10px; }
+  .report-metadata-grid dd { font-size: 11px; }
+}
