@@ -1,9 +1,5 @@
 import { ReportingApiError } from "@/features/reporting/types/reporting";
 
-const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:5000/api"
-).replace(/\/$/, "");
-
 function errorMessageForStatus(status: number): string {
   if (status === 400 || status === 422) {
     return "The reporting request was not accepted. Check the selected period and date range.";
@@ -33,7 +29,7 @@ export async function apiRequest<T>(
   let response: Response;
 
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await fetch(`/api${path}`, {
       ...init,
       headers: {
         Accept: "application/json",

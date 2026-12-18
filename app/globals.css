@@ -211,3 +211,27 @@ h1, h2, p { margin-top: 0; }
   .report-status { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) { .button-spinner, .status-processing, .status-submitting { animation: none; } }
+
+.profile-name { max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sign-out-form { margin-left: auto; }
+.sign-out-form button { display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #7e867e; cursor: pointer; font-size: 17px; }
+.sign-out-form button:hover { border-color: #e5e9e2; background: #f7f8f5; color: #354f3e; }
+.auth-page { display: grid; min-height: 100vh; place-items: center; padding: 24px; background: #f6f7f3; }
+.auth-loading { display: grid; min-height: 100vh; place-items: center; color: #778078; font-size: 12px; }
+.auth-card { width: min(100%, 390px); padding: 34px; border: 1px solid #e7e9e3; border-radius: 12px; background: #fff; box-shadow: 0 12px 38px rgba(35, 52, 40, .06); }
+.auth-brand-mark { display: grid; width: 36px; height: 36px; grid-template: repeat(2, 1fr) / repeat(2, 1fr); gap: 3px; padding: 7px; border-radius: 11px; background: var(--green); }
+.auth-brand-mark span { border-radius: 2px; background: #f8f8f1; }
+.auth-eyebrow { margin: 21px 0 9px; color: #78867a; font-size: 9px; font-weight: 700; letter-spacing: 1.45px; }
+.auth-card h1 { margin: 0 0 8px; font-family: Georgia, "Times New Roman", serif; font-size: 30px; font-weight: 400; letter-spacing: -.6px; }
+.auth-description { margin: 0; color: #818880; font-size: 12px; line-height: 1.65; }
+.auth-configuration-note { margin: 18px 0 0; padding: 10px 11px; border: 1px solid #ead8b8; border-radius: 7px; background: #fcf8ee; color: #705e3b; font-size: 10px; line-height: 1.6; }
+.auth-configuration-note code { color: #4f4a3e; font-size: 9px; }
+.sign-in-form { display: grid; gap: 8px; margin-top: 24px; }
+.sign-in-form label { margin-top: 5px; color: #515a52; font-size: 10px; font-weight: 600; }
+.sign-in-form input { height: 40px; padding: 0 11px; border: 1px solid #e0e4dc; border-radius: 7px; background: #fff; color: #303a32; font-size: 12px; }
+.sign-in-form input:focus-visible { outline: 3px solid #a4c0aa; outline-offset: 1px; }
+.sign-in-form button { height: 40px; margin-top: 10px; border: 1px solid var(--green); border-radius: 7px; background: var(--green); color: #fff; cursor: pointer; font-size: 11px; font-weight: 600; }
+.sign-in-form button:hover:not(:disabled) { background: var(--green-dark); }
+.sign-in-form button:disabled, .sign-in-form input:disabled { cursor: not-allowed; opacity: .55; }
+.sign-in-error { margin: 5px 0 0; color: #a6493d; font-size: 10px; line-height: 1.5; }
+.auth-footnote { margin: 18px 0 0; color: #9a9f98; font-size: 9px; text-align: center; }

@@ -19,7 +19,6 @@ export interface GenerateReportRequest {
   end_date?: string;
   filters: ReportFilters;
   refresh: boolean;
-  idempotency_key: string;
 }
 
 export interface ReportGenerationResponse {

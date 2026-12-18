@@ -1,4 +1,8 @@
+import { Suspense } from "react";
 import { ReportingPeriodControl } from "@/features/reporting/components/reporting-period-control";
+import { signOutAction } from "@/features/auth/server/actions";
+import { getAuthenticatedUser } from "@/lib/supabase/auth";
+import { redirect } from "next/navigation";
 
 const navItems = [
   { label: "Overview", icon: "grid", active: true },
@@ -42,7 +46,7 @@ function ChevronIcon() {
   );
 }
 
-function SidebarContent() {
+function SidebarContent({ email }: { email: string }) {
   return (
     <>
       <a className="brand" href="#overview" aria-label="AI Ops Reporting home">
@@ -83,12 +87,14 @@ function SidebarContent() {
           <p>Clear signals for better decisions.</p>
         </div>
         <div className="profile-button">
-          <span className="profile-avatar">OT</span>
+          <span className="profile-avatar">{email.slice(0, 2).toUpperCase()}</span>
           <span className="profile-copy">
-            <span className="profile-name">Operations team</span>
-            <span className="profile-role">Workspace member</span>
+            <span className="profile-name">{email}</span>
+            <span className="profile-role">Signed-in member</span>
           </span>
-          <span className="profile-dots" aria-hidden="true">···</span>
+          <form action={signOutAction} className="sign-out-form">
+            <button type="submit" aria-label="Sign out">↪</button>
+          </form>
         </div>
       </div>
     </>
@@ -97,14 +103,26 @@ function SidebarContent() {
 
 export default function Home() {
   return (
+    <Suspense fallback={<div className="auth-loading" role="status">Loading operations workspace…</div>}>
+      <AuthenticatedHome />
+    </Suspense>
+  );
+}
+
+async function AuthenticatedHome() {
+  const user = await getAuthenticatedUser();
+  if (!user) redirect("/login");
+  const email = user.email ?? "Signed-in member";
+
+  return (
     <div className="app-shell" id="overview">
       <aside className="sidebar">
-        <SidebarContent />
+        <SidebarContent email={email} />
       </aside>
 
       <details className="mobile-navigation">
         <summary aria-label="Open navigation"><MenuIcon /><span>Menu</span></summary>
-        <div className="mobile-navigation-panel"><SidebarContent /></div>
+        <div className="mobile-navigation-panel"><SidebarContent email={email} /></div>
       </details>
 
       <main className="main-content">
@@ -112,7 +130,7 @@ export default function Home() {
           <div className="breadcrumb"><span>Workspace</span><span className="breadcrumb-divider">/</span><strong>Overview</strong></div>
           <div className="topbar-actions">
             <span className="connection-indicator"><span /> Reporting workspace</span>
-            <span className="topbar-avatar" aria-label="Operations team">OT</span>
+            <span className="topbar-avatar" aria-label={`Signed in as ${email}`}>{email.slice(0, 2).toUpperCase()}</span>
           </div>
         </header>
 

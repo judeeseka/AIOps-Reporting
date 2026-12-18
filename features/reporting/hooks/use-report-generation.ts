@@ -27,7 +27,6 @@ export function useReportGeneration() {
   const [pollingAttempt, setPollingAttempt] = useState(0);
   const requestLock = useRef(false);
   const generationController = useRef<AbortController | null>(null);
-  const failedRequest = useRef<{ fingerprint: string; idempotencyKey: string; refresh: boolean } | null>(null);
 
   const submitReport = useCallback(async (
     selection: ReportPeriodSelection,
@@ -41,35 +40,17 @@ export function useReportGeneration() {
     setReport(null);
     setGenerationState("submitting");
     setError(null);
-    const requestFingerprint = JSON.stringify({
-      period: selection.period,
-      ...(selection.period === "custom"
-        ? { start_date: selection.startDate, end_date: selection.endDate }
-        : {}),
-      filters: { department: null, status: null },
-    });
-    const previousAttempt = failedRequest.current?.fingerprint === requestFingerprint
-      ? failedRequest.current
-      : null;
-    const effectiveRefresh = previousAttempt?.refresh ?? refresh;
     const requestBody = {
       period: selection.period,
       ...(selection.period === "custom"
         ? { start_date: selection.startDate, end_date: selection.endDate }
         : {}),
       filters: { department: null, status: null },
-      refresh: effectiveRefresh,
+      refresh,
     };
-    const idempotencyKey = previousAttempt
-      ? previousAttempt.idempotencyKey
-      : crypto.randomUUID();
 
     try {
-      const response = await generateReport({
-        ...requestBody,
-        idempotency_key: idempotencyKey,
-      }, controller.signal);
-      failedRequest.current = null;
+      const response = await generateReport(requestBody, controller.signal);
       setReport(response);
       setGenerationState(response.status);
       if (response.status === "failed") {
@@ -77,7 +58,6 @@ export function useReportGeneration() {
       }
     } catch (caught) {
       if (controller.signal.aborted) return;
-      failedRequest.current = { fingerprint: requestFingerprint, idempotencyKey, refresh: effectiveRefresh };
       setGenerationState("request_error");
       setError(errorMessage(caught));
     } finally {
