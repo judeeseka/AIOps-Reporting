@@ -1,67 +1,181 @@
-import Image from "next/image";
+const navItems = [
+  { label: "Overview", icon: "grid", active: true },
+];
+
+function BrandMark() {
+  return (
+    <div className="brand-mark" aria-hidden="true">
+      <span />
+      <span />
+      <span />
+      <span />
+    </div>
+  );
+}
+
+function GridIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <rect x="3" y="3" width="5" height="5" rx="1.2" />
+      <rect x="12" y="3" width="5" height="5" rx="1.2" />
+      <rect x="3" y="12" width="5" height="5" rx="1.2" />
+      <rect x="12" y="12" width="5" height="5" rx="1.2" />
+    </svg>
+  );
+}
+
+function MenuIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M3 5h14M3 10h14M3 15h14" />
+    </svg>
+  );
+}
+
+function ChevronIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="m4 6 4 4 4-4" />
+    </svg>
+  );
+}
+
+function SidebarContent() {
+  return (
+    <>
+      <a className="brand" href="#overview" aria-label="AI Ops Reporting home">
+        <BrandMark />
+        <span className="brand-copy">
+          <span className="brand-name">AI Ops</span>
+          <span className="brand-caption">OPERATIONS</span>
+        </span>
+      </a>
+
+      <div className="workspace-switcher" aria-label="Current workspace">
+        <span className="workspace-avatar">O</span>
+        <span className="workspace-copy">
+          <span className="workspace-label">Workspace</span>
+          <span className="workspace-name">Organization</span>
+        </span>
+        <span className="workspace-chevron"><ChevronIcon /></span>
+      </div>
+
+      <div className="nav-heading">WORKSPACE</div>
+      <nav aria-label="Main navigation" className="primary-nav">
+        {navItems.map((item) => (
+          <a
+            className={`nav-link${item.active ? " is-active" : ""}`}
+            href="#overview"
+            aria-current={item.active ? "page" : undefined}
+            key={item.label}
+          >
+            <GridIcon />
+            <span>{item.label}</span>
+          </a>
+        ))}
+      </nav>
+
+      <div className="sidebar-bottom">
+        <div className="sidebar-note">
+          <span className="note-icon" aria-hidden="true">✳</span>
+          <p>Clear signals for better decisions.</p>
+        </div>
+        <div className="profile-button">
+          <span className="profile-avatar">OT</span>
+          <span className="profile-copy">
+            <span className="profile-name">Operations team</span>
+            <span className="profile-role">Workspace member</span>
+          </span>
+          <span className="profile-dots" aria-hidden="true">···</span>
+        </div>
+      </div>
+    </>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+    <div className="app-shell" id="overview">
+      <aside className="sidebar">
+        <SidebarContent />
+      </aside>
+
+      <details className="mobile-navigation">
+        <summary aria-label="Open navigation"><MenuIcon /><span>Menu</span></summary>
+        <div className="mobile-navigation-panel"><SidebarContent /></div>
+      </details>
+
+      <main className="main-content">
+        <header className="topbar">
+          <div className="breadcrumb"><span>Workspace</span><span className="breadcrumb-divider">/</span><strong>Overview</strong></div>
+          <div className="topbar-actions">
+            <span className="connection-indicator"><span /> Reporting workspace</span>
+            <span className="topbar-avatar" aria-label="Operations team">OT</span>
+          </div>
+        </header>
+
+        <div className="page-content">
+          <section className="page-heading" aria-labelledby="page-title">
+            <div>
+              <div className="eyebrow"><span className="eyebrow-line" /> BUSINESS INTELLIGENCE</div>
+              <h1 id="page-title">Operations overview</h1>
+              <p className="page-description">A clearer view of how your organization is performing.</p>
+            </div>
+            <button className="period-button" type="button" disabled aria-label="Reporting period selection will be available soon">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="5" width="14" height="12" rx="2" /><path d="M6.5 3v4M13.5 3v4M3 9h14" /></svg>
+              <span>Reporting period</span>
+              <ChevronIcon />
+            </button>
+          </section>
+
+          <section className="welcome-card" aria-labelledby="welcome-title">
+            <div className="welcome-art" aria-hidden="true">
+              <div className="orbit orbit-one" />
+              <div className="orbit orbit-two" />
+              <div className="orbit-core"><BrandMark /></div>
+              <span className="orbit-dot dot-one" />
+              <span className="orbit-dot dot-two" />
+              <span className="orbit-dot dot-three" />
+            </div>
+            <div className="welcome-copy">
+              <span className="welcome-kicker">YOUR OPERATIONS, IN FOCUS</span>
+              <h2 id="welcome-title">Your reporting workspace is ready.</h2>
+              <p>Once a report is generated, your organization’s performance, key insights, and emerging risks will come together here.</p>
+              <div className="welcome-meta"><span className="meta-dot" /> Report data will appear here</div>
+            </div>
+            <div className="welcome-index" aria-hidden="true">01 <span>—</span> 04</div>
+          </section>
+
+          <section className="section-intro" aria-labelledby="departments-title">
+            <div>
+              <div className="section-kicker">YOUR ORGANIZATION</div>
+              <h2 id="departments-title">Operational areas</h2>
+            </div>
+            <p>Three teams. One connected picture.</p>
+          </section>
+
+          <div className="department-grid" aria-label="Departments included in operations reporting">
+            <article className="department-card sales-card">
+              <div className="department-top"><span className="department-icon sales-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V9m8 10V5m8 14v-7" /><path d="M2 19h20" /></svg></span><span className="card-arrow" aria-hidden="true">↗</span></div>
+              <div className="department-name">Sales</div>
+              <p>Pipeline, revenue, and lead performance</p>
+              <div className="card-foot"><span className="foot-indicator" /> Source connected after report setup</div>
+            </article>
+            <article className="department-card delivery-card">
+              <div className="department-top"><span className="department-icon delivery-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M8 9h8M8 13h5M8 17h3" /></svg></span><span className="card-arrow" aria-hidden="true">↗</span></div>
+              <div className="department-name">Project delivery</div>
+              <p>Progress, workload, and delivery health</p>
+              <div className="card-foot"><span className="foot-indicator" /> Source connected after report setup</div>
+            </article>
+            <article className="department-card people-card">
+              <div className="department-top"><span className="department-icon people-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3.5 19v-1.5A4.5 4.5 0 0 1 8 13h2a4.5 4.5 0 0 1 4.5 4.5V19M16 5.5a3 3 0 0 1 0 5.8m2 2a4.5 4.5 0 0 1 2.5 4.1V19" /></svg></span><span className="card-arrow" aria-hidden="true">↗</span></div>
+              <div className="department-name">People operations</div>
+              <p>Hiring activity and workforce movement</p>
+              <div className="card-foot"><span className="foot-indicator" /> Source connected after report setup</div>
+            </article>
+          </div>
+
+          <footer className="page-footer"><span>AI Ops Reporting</span><span>Thoughtful reporting for teams that move work forward.</span></footer>
         </div>
       </main>
     </div>
