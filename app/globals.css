@@ -492,6 +492,9 @@ body { font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
 .quality-source-group li { display: grid; gap: 4px; padding: 8px; border-radius: 5px; background: rgba(255,255,255,.75); }
 .quality-source-group li > strong { color: #3f4b40; font-size: 11px; }
 .quality-source-group li > span { color: #667067; font-size: 10px; }
+.quality-source-group li > .quality-record-id { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.quality-record-id > span { color: #566257; font-size: 10px; font-weight: 650; }
+.quality-record-id code { padding: 3px 6px; border: 1px solid #e0e6df; border-radius: 4px; background: #f4f6f3; color: #344338; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 10px; overflow-wrap: anywhere; user-select: all; }
 .quality-source-group .insight-metric-chips { margin-top: 2px; }
 .quality-summary-facts { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .quality-summary-facts > li, .quality-summary-facts > div { display: grid; gap: 3px; min-width: min(100%, 145px); flex: 1; padding: 9px; border: 1px solid #e8ece7; border-radius: 6px; background: #f7f9f6; }

@@ -75,6 +75,7 @@ function parseQualityIssues(value: unknown): ReportDataQualityIssue[] | null {
   for (const item of value) {
     if (
       !isRecord(item) || typeof item.source !== "string" ||
+      !(item.record_id === null || typeof item.record_id === "string") ||
       !(item.field === null || typeof item.field === "string") ||
       typeof item.issue_type !== "string" || typeof item.severity !== "string" ||
       !isJson(item.affected_metrics)

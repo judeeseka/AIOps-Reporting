@@ -279,17 +279,25 @@ function DataQualityIssues({ issues }: { issues: ReportDataQualityIssue[] }) {
               <div className="quality-source-group" key={source}>
                 <h6>{labelFor(source)}</h6>
                 <ul>
-                  {sourceIssues.map((issue, index) => (
-                    <li
-                      key={`${issue.issue_type}-${issue.field ?? "source"}-${index}`}
-                    >
-                      <strong>{labelFor(issue.issue_type)}</strong>
-                      {issue.field ? <span>Field: {issue.field}</span> : null}
-                      {displayValues(issue.affected_metrics).length ? (
-                        <MetricChips value={issue.affected_metrics} />
-                      ) : null}
-                    </li>
-                  ))}
+                  {sourceIssues.map((issue, index) => {
+                    return (
+                      <li
+                        key={`${issue.issue_type}-${issue.field ?? "source"}-${index}`}
+                      >
+                        <strong>{labelFor(issue.issue_type)}</strong>
+                        {issue.record_id ? (
+                          <span className="quality-record-id">
+                            <span>Record ID</span>
+                            <code>{issue.record_id}</code>
+                          </span>
+                        ) : null}
+                        {issue.field ? <span>Field: {issue.field}</span> : null}
+                        {displayValues(issue.affected_metrics).length ? (
+                          <MetricChips value={issue.affected_metrics} />
+                        ) : null}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ))}

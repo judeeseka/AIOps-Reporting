@@ -33,6 +33,7 @@ export interface PersistedReportInsights {
 
 export interface ReportDataQualityIssue {
   source: string;
+  record_id: string | null;
   field: string | null;
   issue_type: string;
   severity: string;

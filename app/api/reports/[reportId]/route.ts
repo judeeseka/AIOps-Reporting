@@ -46,6 +46,7 @@ export async function GET(_request: Request, context: RouteContext<"/api/reports
 
   let qualityIssues: Array<{
     source: string;
+    record_id: string | null;
     field: string | null;
     issue_type: string;
     severity: string;
@@ -54,11 +55,12 @@ export async function GET(_request: Request, context: RouteContext<"/api/reports
   try {
     // Ownership was established with the session-bound query above. Use the
     // server-only admin client only for this table, which intentionally has
-    // no direct authenticated grants. Omit record IDs and free-text messages.
+    // no direct authenticated grants. Return record IDs so owners can locate
+    // flagged records in their source systems; keep raw messages excluded.
     const admin = createSupabaseAdminClient();
     const { data, error } = await admin
       .from("data_quality_issues")
-      .select("source,field,issue_type,severity,affected_metrics")
+      .select("source,record_id,field,issue_type,severity,affected_metrics")
       .eq("report_id", reportId);
     if (error) throw error;
     qualityIssues = data ?? [];
