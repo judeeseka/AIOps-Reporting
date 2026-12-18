@@ -61,7 +61,29 @@ export async function POST(request: Request) {
   });
 
   if (error) {
-    console.error("Report claim RPC failed", { code: error.code });
+    // Keep database diagnostics in the server logs, never in the browser
+    // response. These fields make missing migrations and EXECUTE grants
+    // distinguishable without logging request payloads or credentials.
+    console.error("Report claim RPC failed", {
+      code: error.code,
+      message: error.message,
+      details: error.details,
+      hint: error.hint,
+    });
+    if (error.code === "PGRST202" || error.code === "42883") {
+      return apiError(
+        503,
+        "report_schema_not_ready",
+        "The reporting database RPC is not installed yet. Apply the Supabase migrations, then retry.",
+      );
+    }
+    if (error.code === "42501") {
+      return apiError(
+        503,
+        "report_rpc_access_denied",
+        "The reporting database access policy is incomplete. Check the claim_report_run execute grant.",
+      );
+    }
     return apiError(503, "report_store_unavailable", "The report service is temporarily unavailable.");
   }
   if (!isClaimResult(data)) {
