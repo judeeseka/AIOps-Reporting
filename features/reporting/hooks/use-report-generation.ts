@@ -54,7 +54,7 @@ export function useReportGeneration() {
       setReport(response);
       setGenerationState(response.status);
       if (response.status === "failed") {
-        setError("The report could not be generated. You can retry this report.");
+        setError(response.error_message ?? "The report could not be generated. You can retry this report.");
       }
     } catch (caught) {
       if (controller.signal.aborted) return;

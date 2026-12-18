@@ -68,6 +68,7 @@ export async function generateReport(
     period: payload.period,
     start_date: startDate,
     end_date: endDate,
+    error_message: typeof payload.error_message === "string" ? payload.error_message : null,
   };
 }
 

@@ -7,9 +7,13 @@ import {
 } from "@/lib/reporting/request";
 import type { ClaimReportRunResult } from "@/features/reporting/types/persistence";
 
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 function isClaimResult(value: unknown): value is ClaimReportRunResult {
-  if (typeof value !== "object" || value === null) return false;
-  const result = value as Record<string, unknown>;
+  if (!isObject(value)) return false;
+  const result = value;
   return typeof result.report_id === "string"
     && typeof result.request_key === "string"
     && typeof result.idempotency_key === "string"
@@ -18,6 +22,38 @@ function isClaimResult(value: unknown): value is ClaimReportRunResult {
     && typeof result.end_date === "string"
     && typeof result.status === "string"
     && typeof result.cached === "boolean";
+}
+
+function webhookMessage(value: unknown): string {
+  if (!isObject(value) || typeof value.message !== "string") {
+    return "The report workflow could not be started. Please try again.";
+  }
+  const message = value.message.replace(/[\u0000-\u001f\u007f]/g, " ").trim();
+  return message.length > 0 && message.length <= 240
+    ? message
+    : "The report workflow could not be started. Please try again.";
+}
+
+function webhookAccepted(value: unknown, expectedReportId: string): boolean {
+  if (!isObject(value) || value.status === "rejected" || value.success === false) return false;
+  if (value.report_id !== undefined && value.report_id !== expectedReportId) return false;
+  return value.success === true || value.status === "processing";
+}
+
+function reportResponse(
+  data: ClaimReportRunResult,
+  status: ClaimReportRunResult["status"] = data.status,
+  errorMessage: string | null = null,
+) {
+  return {
+    report_id: data.report_id,
+    status,
+    cached: data.cached,
+    period: data.period,
+    start_date: data.start_date,
+    end_date: data.end_date,
+    error_message: errorMessage,
+  };
 }
 
 export async function POST(request: Request) {
@@ -94,11 +130,19 @@ export async function POST(request: Request) {
     const webhookUrl = process.env.N8N_WEBHOOK_URL;
     const webhookSecret = process.env.N8N_WEBHOOK_SECRET;
     if (!webhookUrl || !webhookSecret) {
-      await supabase.rpc("fail_report_run", {
+      const { error: failError } = await supabase.rpc("fail_report_run", {
         p_report_id: data.report_id,
         p_error_message: "Report workflow is not configured.",
       });
-      return apiError(503, "report_workflow_unavailable", "Report generation is not configured yet.");
+      if (failError) {
+        console.error("Could not mark unconfigured report run as failed", { code: failError.code });
+        return apiError(503, "report_workflow_unavailable", "Report generation is not configured yet.");
+      }
+      return apiJson(reportResponse(
+        data,
+        "failed",
+        "Report generation is not configured yet. You can retry after setup is complete.",
+      ));
     }
 
     try {
@@ -119,22 +163,47 @@ export async function POST(request: Request) {
         cache: "no-store",
         signal: AbortSignal.timeout(10_000),
       });
-      if (!webhookResponse.ok) throw new Error("Workflow rejected the trigger request.");
+      let webhookBody: unknown;
+      try {
+        webhookBody = await webhookResponse.json();
+      } catch {
+        webhookBody = null;
+      }
+
+      if (!webhookResponse.ok || !webhookAccepted(webhookBody, data.report_id)) {
+        const message = webhookMessage(webhookBody);
+        const { error: failError } = await supabase.rpc("fail_report_run", {
+          p_report_id: data.report_id,
+          p_error_message: message,
+        });
+        if (failError) {
+          console.error("Could not mark rejected report run as failed", { code: failError.code });
+          return apiError(503, "report_status_update_failed", "The workflow rejected the request, but the report status could not be updated.");
+        }
+        return apiJson(reportResponse(data, "failed", message));
+      }
     } catch {
-      await supabase.rpc("fail_report_run", {
+      const { error: failError } = await supabase.rpc("fail_report_run", {
         p_report_id: data.report_id,
         p_error_message: "The report workflow could not be started.",
       });
-      return apiError(502, "report_workflow_failed", "The report could not be started. Please try again.");
+      if (failError) {
+        console.error("Could not mark report trigger failure as failed", { code: failError.code });
+        return apiError(503, "report_status_update_failed", "The report could not be started and its status could not be updated.");
+      }
+      return apiJson(reportResponse(
+        data,
+        "failed",
+        "The report could not be started. Please try again.",
+      ));
     }
   }
 
-  return apiJson({
-    report_id: data.report_id,
-    status: data.status,
-    cached: data.cached,
-    period: data.period,
-    start_date: data.start_date,
-    end_date: data.end_date,
-  });
+  return apiJson(reportResponse(
+    data,
+    data.status,
+    data.status === "failed"
+      ? "The report could not be generated. You can retry this report."
+      : null,
+  ));
 }

@@ -28,6 +28,7 @@ export interface ReportGenerationResponse {
   period: ReportPeriod;
   start_date: string | null;
   end_date: string | null;
+  error_message?: string | null;
 }
 
 export interface ReportStatusResponse {
