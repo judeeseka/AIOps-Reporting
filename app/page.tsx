@@ -1,3 +1,5 @@
+import { ReportingPeriodControl } from "@/features/reporting/components/reporting-period-control";
+
 const navItems = [
   { label: "Overview", icon: "grid", active: true },
 ];
@@ -121,12 +123,9 @@ export default function Home() {
               <h1 id="page-title">Operations overview</h1>
               <p className="page-description">A clearer view of how your organization is performing.</p>
             </div>
-            <button className="period-button" type="button" disabled aria-label="Reporting period selection will be available soon">
-              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="5" width="14" height="12" rx="2" /><path d="M6.5 3v4M13.5 3v4M3 9h14" /></svg>
-              <span>Reporting period</span>
-              <ChevronIcon />
-            </button>
           </section>
+
+          <ReportingPeriodControl />
 
           <section className="welcome-card" aria-labelledby="welcome-title">
             <div className="welcome-art" aria-hidden="true">
