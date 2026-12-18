@@ -268,6 +268,38 @@ h1, h2, p { margin-top: 0; }
 .metric-complete-note, .metric-incomplete-note { margin: 7px 0 0; font-size: 8px; }
 .metric-complete-note { color: #62806a; }
 .metric-incomplete-note { color: #a17d3e; }
+.delivery-overview { margin-top: 24px; padding-top: 20px; border-top: 1px solid #eceee9; }
+.delivery-overview-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 13px; }
+.delivery-overview-heading h3 { margin: 0; color: #343d35; font-family: Georgia, "Times New Roman", serif; font-size: 18px; font-weight: 400; }
+.delivery-data-caption, .team-load-heading > span { color: #969c95; font-size: 8px; }
+.delivery-state-message { margin: 11px 0; color: #858b84; font-size: 9px; line-height: 1.6; }
+.delivery-kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.delivery-kpi-card { display: flex; min-width: 0; min-height: 78px; flex-direction: column; justify-content: space-between; gap: 6px; padding: 10px 11px; border: 1px solid #eceee9; border-radius: 7px; background: #fff; }
+.delivery-kpi-card > span { overflow: hidden; color: #858b84; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.delivery-kpi-card > strong { overflow-wrap: anywhere; color: #39483c; font-size: 15px; font-weight: 600; letter-spacing: -.25px; }
+.delivery-kpi-card > small { color: #858b84; font-size: 7px; }
+.delivery-kpi-card > small.metric-complete-note { color: #62806a; }
+.delivery-kpi-card > small.metric-incomplete-note { color: #a17d3e; }
+.budget-indicator { width: fit-content; padding: 3px 6px; border-radius: 999px; font-weight: 600; }
+.budget-indicator.is-over { background: #fbf0ed; color: #9a5248; }
+.budget-indicator.is-under, .budget-indicator.is-on-budget { background: #f0f5f0; color: #52765b; }
+.delivery-note { color: #9a8352 !important; }
+.budget-context { display: flex; flex-wrap: wrap; gap: 9px; margin: 12px 0 0; }
+.budget-context > div { min-width: 130px; padding: 9px 11px; border-radius: 6px; background: #f8f9f6; }
+.budget-context dt { color: #888f87; font-size: 8px; }
+.budget-context dd { margin: 5px 0 0; color: #4a554b; font-size: 10px; font-weight: 600; }
+.budget-context small { display: block; margin-top: 4px; color: #9a8352; font-size: 7px; }
+.team-load-section { margin-top: 21px; }
+.team-load-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.team-load-heading h4 { margin: 0; color: #525b53; font-size: 9px; font-weight: 600; }
+.team-load-heading p { margin: 5px 0 0; color: #91978f; font-size: 8px; }
+.team-load-list { display: grid; gap: 10px; margin: 13px 0 0; padding: 0; list-style: none; }
+.team-load-list li { display: grid; grid-template-columns: minmax(70px, 120px) minmax(60px, 1fr) 36px; align-items: center; gap: 10px; }
+.team-load-name { overflow: hidden; color: #667067; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.team-load-track { height: 7px; overflow: hidden; border-radius: 999px; background: #eff1ed; }
+.team-load-track > span { display: block; height: 100%; border-radius: inherit; background: #77917d; }
+.team-load-list li > strong { color: #465248; font-size: 9px; font-weight: 600; text-align: right; }
+.delivery-limitation { margin: 18px 0 0; padding: 10px 11px; border-left: 2px solid #c6b583; background: #faf8f1; color: #807552; font-size: 8px; line-height: 1.6; }
 @media (max-width: 900px) { .report-metadata-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) {
   .report-data-panel { padding: 16px 13px; }
@@ -278,6 +310,10 @@ h1, h2, p { margin-top: 0; }
   .sales-overview-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
   .sales-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sales-additional-metrics dl, .revenue-source-list { grid-template-columns: 1fr; }
+  .delivery-overview-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
+  .delivery-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .team-load-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .team-load-list li { grid-template-columns: minmax(65px, 95px) minmax(45px, 1fr) 30px; gap: 7px; }
 }
 
 .profile-name { max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
