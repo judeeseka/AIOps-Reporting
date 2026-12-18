@@ -5,6 +5,7 @@ import type {
   ReportSource,
 } from "@/features/reporting/types/report-data";
 import type { ReportGenerationResponse } from "@/features/reporting/types/reporting";
+import { SalesOverview } from "@/features/sales/components/sales-overview";
 
 const sourceLabels: Record<ReportSource, string> = {
   sales: "Sales",
@@ -156,6 +157,8 @@ export function ReportDataPanel({ report, data, state, error, onRetry }: ReportD
           </div>
         </>
       ) : null}
+
+      <SalesOverview data={state === "ready" ? data?.metrics.sales : undefined} state={state} />
     </section>
   );
 }
