@@ -1,7 +1,7 @@
 create extension if not exists pgtap with schema extensions;
 
 begin;
-select extensions.plan(19);
+select extensions.plan(21);
 
 insert into auth.users (id, aud, role, email, encrypted_password, email_confirmed_at)
 values
@@ -204,6 +204,25 @@ select extensions.is(
   'completed',
   'successful persistence records final report status'
 );
+
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000002', true);
+select extensions.is(
+  (select count(*)::integer from public.report_metrics
+   where report_id = current_setting('test.owner_two_run')::uuid),
+  1,
+  'report owner can read their metrics through the owner-scoped RLS policy'
+);
+select extensions.is(
+  (select count(*)::integer from public.report_insights
+   where report_id = current_setting('test.owner_two_run')::uuid),
+  1,
+  'report owner can read their insights through the owner-scoped RLS policy'
+);
+
+reset role;
+set local role service_role;
 select extensions.throws_ok(
   $$select public.persist_report(jsonb_build_object(
     'report_id', current_setting('test.owner_two_run'),

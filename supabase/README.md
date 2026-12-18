@@ -6,10 +6,13 @@ Apply files in `migrations/` in timestamp order with the Supabase CLI or the SQL
 
 1. `202612180001_reporting_schema_and_persist_report.sql`
 2. `202612180002_atomic_report_run_claim.sql`
+3. `202612180003_fix_report_detail_rls.sql`
 
 The first migration creates the six tables from `cache-request-key.md`, adds `report_runs.owner_id`, enables RLS, and installs `persist_report`. If existing report rows have no owner, it stops and rolls back; assign owners explicitly before retrying. It does not guess ownership.
 
 The second migration installs the authenticated-user claim/failure RPCs. Relative periods must be resolved to dates by the Next.js server before calling the claim RPC. The canonical `request_key` is produced in the database from the normalized period, resolved dates, department, and status.
+
+The third migration fixes detail-table RLS checks by using the `public.user_owns_report(uuid)` security-definer helper. Apply it to databases that already ran the first two migrations; it does not change table grants or expose the `owner_id` column.
 
 ## Authentication and row access
 
