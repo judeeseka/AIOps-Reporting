@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useReportGeneration } from "@/features/reporting/hooks/use-report-generation";
+import { ReportDataPanel } from "@/features/reporting/components/report-data-panel";
 import type { ReportPeriod, ReportPeriodSelection } from "@/features/reporting/types/reporting";
 import { REPORT_COVERAGE_END, REPORT_COVERAGE_START } from "@/features/reporting/utils/date-coverage";
 
@@ -44,9 +45,13 @@ export function ReportingPeriodControl() {
     generationState,
     report,
     error,
+    reportData,
+    reportDataState,
+    reportDataError,
     isBusy,
     submitReport,
     retryStatusCheck,
+    retryReportData,
   } = useReportGeneration();
 
   const customRangeInvalid = period === "custom" && (
@@ -141,6 +146,15 @@ export function ReportingPeriodControl() {
         {showRetryCheck ? <button className="text-action" type="button" onClick={retryStatusCheck}>Check again</button> : null}
       </div>
       {error ? <p className="report-error" role="alert">{error}</p> : null}
+      {report ? (
+        <ReportDataPanel
+          report={report}
+          data={reportData}
+          state={reportDataState}
+          error={reportDataError}
+          onRetry={retryReportData}
+        />
+      ) : null}
     </div>
   );
 }

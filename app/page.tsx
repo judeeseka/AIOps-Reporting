@@ -176,19 +176,19 @@ async function AuthenticatedHome() {
               <div className="department-top"><span className="department-icon sales-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V9m8 10V5m8 14v-7" /><path d="M2 19h20" /></svg></span><span className="card-arrow" aria-hidden="true">↗</span></div>
               <div className="department-name">Sales</div>
               <p>Pipeline, revenue, and lead performance</p>
-              <div className="card-foot"><span className="foot-indicator" /> Source connected after report setup</div>
+              <div className="card-foot"><span className="foot-indicator" /> Source status is reported with each generated report</div>
             </article>
             <article className="department-card delivery-card">
               <div className="department-top"><span className="department-icon delivery-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M8 9h8M8 13h5M8 17h3" /></svg></span><span className="card-arrow" aria-hidden="true">↗</span></div>
               <div className="department-name">Project delivery</div>
               <p>Progress, workload, and delivery health</p>
-              <div className="card-foot"><span className="foot-indicator" /> Source connected after report setup</div>
+              <div className="card-foot"><span className="foot-indicator" /> Source status is reported with each generated report</div>
             </article>
             <article className="department-card people-card">
               <div className="department-top"><span className="department-icon people-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3.5 19v-1.5A4.5 4.5 0 0 1 8 13h2a4.5 4.5 0 0 1 4.5 4.5V19M16 5.5a3 3 0 0 1 0 5.8m2 2a4.5 4.5 0 0 1 2.5 4.1V19" /></svg></span><span className="card-arrow" aria-hidden="true">↗</span></div>
               <div className="department-name">People operations</div>
               <p>Hiring activity and workforce movement</p>
-              <div className="card-foot"><span className="foot-indicator" /> Source connected after report setup</div>
+              <div className="card-foot"><span className="foot-indicator" /> Source status is reported with each generated report</div>
             </article>
           </div>
 

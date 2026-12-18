@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { generateReport, getReportStatus } from "@/features/reporting/services/reports";
+import { getReportData } from "@/features/reporting/services/report-data";
 import {
   ReportingApiError,
   type ReportGenerationResponse,
   type ReportPeriodSelection,
   type ReportStatus,
 } from "@/features/reporting/types/reporting";
+import type { ReportDataLoadState, ReportDataResponse } from "@/features/reporting/types/report-data";
 
 const POLL_INTERVAL_MS = 3_000;
 const POLL_TIMEOUT_MS = 10 * 60 * 1_000;
@@ -23,8 +25,11 @@ function errorMessage(error: unknown): string {
 export function useReportGeneration() {
   const [generationState, setGenerationState] = useState<GenerationState>("idle");
   const [report, setReport] = useState<ReportGenerationResponse | null>(null);
+  const [reportData, setReportData] = useState<ReportDataResponse | null>(null);
+  const [reportDataError, setReportDataError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pollingAttempt, setPollingAttempt] = useState(0);
+  const [reportDataAttempt, setReportDataAttempt] = useState(0);
   const requestLock = useRef(false);
   const generationController = useRef<AbortController | null>(null);
 
@@ -38,6 +43,8 @@ export function useReportGeneration() {
     const controller = new AbortController();
     generationController.current = controller;
     setReport(null);
+    setReportData(null);
+    setReportDataError(null);
     setGenerationState("submitting");
     setError(null);
     const requestBody = {
@@ -78,6 +85,36 @@ export function useReportGeneration() {
   useEffect(() => () => generationController.current?.abort(), []);
 
   const reportId = report?.report_id;
+
+  useEffect(() => {
+    if (!reportId || (generationState !== "completed" && generationState !== "partial")) return;
+
+    const controller = new AbortController();
+    void getReportData(reportId, controller.signal).then((data) => {
+      if (controller.signal.aborted) return;
+      setReportData(data);
+    }).catch((caught: unknown) => {
+      if (controller.signal.aborted) return;
+      setReportDataError(errorMessage(caught));
+    });
+
+    return () => controller.abort();
+  }, [generationState, reportDataAttempt, reportId]);
+
+  const retryReportData = useCallback(() => {
+    setReportData(null);
+    setReportDataError(null);
+    setReportDataAttempt((attempt) => attempt + 1);
+  }, []);
+
+  const reportDataState: ReportDataLoadState =
+    generationState !== "completed" && generationState !== "partial"
+      ? "idle"
+      : reportDataError
+        ? "error"
+        : reportData
+          ? "ready"
+          : "loading";
 
   useEffect(() => {
     if (generationState !== "processing" || !reportId) return;
@@ -124,9 +161,13 @@ export function useReportGeneration() {
   return {
     generationState,
     report,
+    reportData,
+    reportDataState,
+    reportDataError,
     error,
     isBusy: generationState === "submitting" || generationState === "processing",
     submitReport,
     retryStatusCheck,
+    retryReportData,
   };
 }
