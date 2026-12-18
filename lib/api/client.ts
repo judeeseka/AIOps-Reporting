@@ -45,8 +45,22 @@ export async function apiRequest<T>(
   }
 
   if (!response.ok) {
+    let serverMessage: string | null = null;
+    try {
+      const payload: unknown = await response.json();
+      if (typeof payload === "object" && payload !== null && "error" in payload) {
+        const error = payload.error;
+        if (typeof error === "object" && error !== null && "message" in error) {
+          const message = error.message;
+          if (typeof message === "string" && message.trim() !== "") serverMessage = message;
+        }
+      }
+    } catch {
+      // Fall back to the status-specific message if the server body is absent
+      // or not valid JSON.
+    }
     throw new ReportingApiError(
-      errorMessageForStatus(response.status),
+      serverMessage ?? errorMessageForStatus(response.status),
       response.status,
     );
   }
