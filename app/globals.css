@@ -300,6 +300,31 @@ h1, h2, p { margin-top: 0; }
 .team-load-track > span { display: block; height: 100%; border-radius: inherit; background: #77917d; }
 .team-load-list li > strong { color: #465248; font-size: 9px; font-weight: 600; text-align: right; }
 .delivery-limitation { margin: 18px 0 0; padding: 10px 11px; border-left: 2px solid #c6b583; background: #faf8f1; color: #807552; font-size: 8px; line-height: 1.6; }
+.people-ops-overview { margin-top: 24px; padding-top: 20px; border-top: 1px solid #eceee9; }
+.people-ops-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 13px; }
+.people-ops-heading h3 { margin: 0; color: #343d35; font-family: Georgia, "Times New Roman", serif; font-size: 18px; font-weight: 400; }
+.people-ops-caption { color: #969c95; font-size: 8px; }
+.people-ops-state-message { margin: 11px 0; color: #858b84; font-size: 9px; line-height: 1.6; }
+.people-ops-kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.people-ops-kpi-card { display: flex; min-width: 0; min-height: 78px; flex-direction: column; justify-content: space-between; gap: 6px; padding: 10px 11px; border: 1px solid #eceee9; border-radius: 7px; background: #fff; }
+.people-ops-kpi-card > span { overflow: hidden; color: #858b84; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.people-ops-kpi-card > strong { overflow-wrap: anywhere; color: #39483c; font-size: 15px; font-weight: 600; letter-spacing: -.25px; }
+.people-ops-kpi-card > small { color: #7f877e; font-size: 7px; line-height: 1.5; }
+.people-ops-kpi-card.is-unavailable { border-color: #ede8dd; background: #fcfbf8; }
+.people-ops-kpi-card.is-unavailable > strong { color: #77766e; font-size: 12px; }
+.new-hire-department-section { margin-top: 21px; }
+.new-hire-department-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.new-hire-department-heading h4 { margin: 0; color: #525b53; font-size: 9px; font-weight: 600; }
+.new-hire-department-heading p { margin: 5px 0 0; color: #91978f; font-size: 8px; }
+.new-hire-department-heading > span { color: #969c95; font-size: 8px; }
+.new-hire-department-list { display: grid; gap: 10px; margin: 13px 0 0; padding: 0; list-style: none; }
+.new-hire-department-list li { display: grid; grid-template-columns: minmax(85px, 150px) minmax(60px, 1fr) 36px; align-items: center; gap: 10px; }
+.new-hire-department-name { overflow: hidden; color: #667067; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.new-hire-department-track { height: 7px; overflow: hidden; border-radius: 999px; background: #f1eef0; }
+.new-hire-department-track > span { display: block; height: 100%; border-radius: inherit; background: #9a8291; }
+.new-hire-department-list li > strong { color: #465248; font-size: 9px; font-weight: 600; text-align: right; }
+.headcount-department-note, .people-ops-limitation { margin: 16px 0 0; padding: 10px 11px; border-left: 2px solid #c6b583; background: #faf8f1; color: #807552; font-size: 8px; line-height: 1.6; }
+.people-ops-limitation { margin-top: 8px; border-left-color: #c7cfca; background: #f7f8f6; color: #777f78; }
 @media (max-width: 900px) { .report-metadata-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) {
   .report-data-panel { padding: 16px 13px; }
@@ -314,6 +339,10 @@ h1, h2, p { margin-top: 0; }
   .delivery-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .team-load-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
   .team-load-list li { grid-template-columns: minmax(65px, 95px) minmax(45px, 1fr) 30px; gap: 7px; }
+  .people-ops-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
+  .people-ops-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .new-hire-department-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .new-hire-department-list li { grid-template-columns: minmax(80px, 120px) minmax(45px, 1fr) 30px; gap: 7px; }
 }
 
 .profile-name { max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

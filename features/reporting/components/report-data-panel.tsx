@@ -7,6 +7,7 @@ import type {
 import type { ReportGenerationResponse } from "@/features/reporting/types/reporting";
 import { SalesOverview } from "@/features/sales/components/sales-overview";
 import { DeliveryOverview } from "@/features/delivery/components/delivery-overview";
+import { PeopleOpsOverview } from "@/features/people-ops/components/people-ops-overview";
 
 const sourceLabels: Record<ReportSource, string> = {
   sales: "Sales",
@@ -161,6 +162,7 @@ export function ReportDataPanel({ report, data, state, error, onRetry }: ReportD
 
       <SalesOverview data={state === "ready" ? data?.metrics.sales : undefined} state={state} />
       <DeliveryOverview data={state === "ready" ? data?.metrics.delivery : undefined} state={state} />
+      <PeopleOpsOverview data={state === "ready" ? data?.metrics.people_ops : undefined} state={state} />
     </section>
   );
 }
