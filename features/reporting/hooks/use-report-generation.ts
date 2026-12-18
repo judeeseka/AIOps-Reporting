@@ -14,7 +14,7 @@ import type { ReportDataLoadState, ReportDataResponse } from "@/features/reporti
 const POLL_INTERVAL_MS = 3_000;
 const POLL_TIMEOUT_MS = 10 * 60 * 1_000;
 
-type GenerationState = "idle" | "submitting" | ReportStatus | "request_error" | "check_error" | "timed_out";
+type GenerationState = "initializing" | "idle" | "submitting" | ReportStatus | "request_error" | "check_error" | "timed_out";
 
 function errorMessage(error: unknown): string {
   return error instanceof ReportingApiError
@@ -23,7 +23,7 @@ function errorMessage(error: unknown): string {
 }
 
 export function useReportGeneration() {
-  const [generationState, setGenerationState] = useState<GenerationState>("idle");
+  const [generationState, setGenerationState] = useState<GenerationState>("initializing");
   const [report, setReport] = useState<ReportGenerationResponse | null>(null);
   const [reportData, setReportData] = useState<ReportDataResponse | null>(null);
   const [reportDataError, setReportDataError] = useState<string | null>(null);
@@ -165,7 +165,7 @@ export function useReportGeneration() {
     reportDataState,
     reportDataError,
     error,
-    isBusy: generationState === "submitting" || generationState === "processing",
+    isBusy: generationState === "initializing" || generationState === "submitting" || generationState === "processing",
     submitReport,
     retryStatusCheck,
     retryReportData,

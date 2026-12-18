@@ -164,7 +164,12 @@ export function ReportDataPanel({ report, data, state, error, onRetry }: ReportD
       <SalesOverview data={state === "ready" ? data?.metrics.sales : undefined} state={state} />
       <DeliveryOverview data={state === "ready" ? data?.metrics.delivery : undefined} state={state} />
       <PeopleOpsOverview data={state === "ready" ? data?.metrics.people_ops : undefined} state={state} />
-      {state === "ready" ? <ReportInsightsPanel insights={data?.insights ?? null} /> : null}
+      {state === "ready" ? (
+        <ReportInsightsPanel
+          insights={data?.insights ?? null}
+          qualityIssues={data?.data_quality_issues ?? []}
+        />
+      ) : null}
     </section>
   );
 }

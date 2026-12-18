@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useReportGeneration } from "@/features/reporting/hooks/use-report-generation";
 import { ReportDataPanel } from "@/features/reporting/components/report-data-panel";
 import type { ReportPeriod, ReportPeriodSelection } from "@/features/reporting/types/reporting";
@@ -11,6 +11,12 @@ const periodLabels: Record<ReportPeriod, string> = {
   last_90_days: "Last 90 days",
   year_to_date: "Year to date",
   custom: "Custom date range",
+};
+
+const INITIAL_REPORT_SELECTION: ReportPeriodSelection = {
+  period: "last_30_days",
+  startDate: "",
+  endDate: "",
 };
 
 function formatDate(value: string): string {
@@ -26,6 +32,7 @@ function resolvedRange(start: string | null, end: string | null): string | null 
 }
 
 function statusText(state: string, cached: boolean): string {
+  if (state === "initializing") return "Preparing your first report";
   if (state === "submitting") return "Sending report request";
   if (state === "processing") return "Report is processing";
   if (state === "completed") return cached ? "Using saved report" : "Report completed";
@@ -54,6 +61,13 @@ export function ReportingPeriodControl() {
     retryReportData,
   } = useReportGeneration();
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void submitReport(INITIAL_REPORT_SELECTION);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [submitReport]);
+
   const customRangeInvalid = period === "custom" && (
     !startDate ||
     !endDate ||
@@ -71,6 +85,15 @@ export function ReportingPeriodControl() {
     report.period === period &&
     (period !== "custom" || (report.start_date === startDate && report.end_date === endDate)),
   );
+  const generateButtonLabel = isBusy
+    ? "Working…"
+    : showRetryGeneration
+      ? "Retry report"
+      : report && !matchesCurrentReport
+        ? "Get selected report"
+        : report
+          ? "Refresh report"
+          : "Generate report";
 
   function handleGenerate() {
     if (customRangeInvalid || isBusy) return;
@@ -99,7 +122,7 @@ export function ReportingPeriodControl() {
           disabled={isBusy || customRangeInvalid}
         >
           {isBusy ? <span className="button-spinner" aria-hidden="true" /> : null}
-          {isBusy ? "Working…" : showRetryGeneration ? "Retry report" : report ? "Refresh report" : "Generate report"}
+          {generateButtonLabel}
         </button>
       </div>
 

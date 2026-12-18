@@ -1,11 +1,24 @@
+import type { ReactNode } from "react";
 import type { Json } from "@/lib/supabase/database.types";
-import type { PersistedReportInsights } from "@/features/reporting/types/report-data";
+import type {
+  PersistedReportInsights,
+  ReportDataQualityIssue,
+} from "@/features/reporting/types/report-data";
 
 interface ReportInsightsPanelProps {
   insights: PersistedReportInsights | null;
+  qualityIssues: ReportDataQualityIssue[];
 }
 
 type JsonRecord = { [key: string]: Json | undefined };
+type SeverityTone = "critical" | "warning" | "info" | "neutral";
+
+const statusLabels: Record<PersistedReportInsights["overall_status"], string> = {
+  healthy: "Healthy",
+  needs_attention: "Needs attention",
+  critical: "Critical",
+  insufficient_data: "Insufficient data",
+};
 
 function isRecord(value: Json): value is JsonRecord {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -21,104 +34,207 @@ function labelFor(key: string): string {
   return key.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-function JsonList({ value, emptyMessage }: { value: Json; emptyMessage: string }) {
+function toneFor(value: string): SeverityTone {
+  const normalized = value.trim().toLowerCase();
+  if (["critical", "high", "urgent", "severe"].includes(normalized)) return "critical";
+  if (["warning", "medium", "moderate"].includes(normalized)) return "warning";
+  if (["info", "informational", "low"].includes(normalized)) return "info";
+  return "neutral";
+}
+
+function displayValues(value: Json): string[] {
+  if (Array.isArray(value)) return value.flatMap((item) => textValue(item) ?? []);
+  if (isRecord(value)) {
+    return Object.entries(value).flatMap(([key, item]) => {
+      const text = textValue(item);
+      return text === null ? [] : [`${labelFor(key)}: ${text}`];
+    });
+  }
+  return textValue(value) ? [textValue(value)!] : [];
+}
+
+function CountBadge({ count }: { count: number }) {
+  return <span className="insights-count">{count}</span>;
+}
+
+function MetricChips({ value }: { value: Json }) {
+  const metrics = displayValues(value);
+  if (!metrics.length) return null;
+  return (
+    <div className="insight-metric-chips" aria-label="Related metrics">
+      {metrics.slice(0, 5).map((metric, index) => <span key={`${metric}-${index}`}>{metric}</span>)}
+      {metrics.length > 5 ? <span>+{metrics.length - 5} more</span> : null}
+    </div>
+  );
+}
+
+function InsightCards({ value, kind }: { value: Json; kind: "finding" | "risk" | "action" | "limitation" }) {
   const items = Array.isArray(value) ? value : value === null ? [] : [value];
-  if (items.length === 0) return <p className="insights-empty-note">{emptyMessage}</p>;
+  if (!items.length) {
+    const message = kind === "risk" ? "No risks returned." : kind === "action" ? "No recommendations returned." : kind === "limitation" ? "No limitations returned." : "No key findings returned.";
+    return <p className="insights-empty-note">{message}</p>;
+  }
 
   return (
-    <ul className="insights-list">
+    <ul className={`insights-card-list is-${kind}`}>
       {items.map((item, index) => {
-        if (isRecord(item)) {
-          const title = textValue(item.title) ?? textValue(item.name) ?? textValue(item.action) ?? textValue(item.finding) ?? `Item ${index + 1}`;
-          const description = textValue(item.description) ?? textValue(item.observation) ?? textValue(item.rationale) ?? textValue(item.risk);
-          const priority = textValue(item.priority) ?? textValue(item.severity);
-          const area = textValue(item.department) ?? textValue(item.area);
-          const metrics = item.supporting_metrics ?? item.related_metrics;
+        if (!isRecord(item)) {
+          const text = textValue(item) ?? "Insight returned";
           return (
-            <li className="insights-list-item" key={index}>
-              <div className="insights-item-heading">
-                <strong>{title}</strong>
-                {priority ? <span className="insights-item-tag">{priority}</span> : null}
-              </div>
-              {description ? <p>{description}</p> : null}
-              {area ? <small>Area: {area}</small> : null}
-              {metrics !== undefined ? <JsonDetail label="Related metrics" value={metrics} /> : null}
-              <JsonExtraFields item={item} />
+            <li className="insight-card is-neutral" key={index}>
+              {kind === "limitation" ? <details className="insight-more"><summary>Limitation {index + 1}</summary><p>{text}</p></details> : <p>{text}</p>}
             </li>
           );
         }
-        const text = textValue(item);
-        return <li className="insights-list-item" key={index}>{text ?? "Insight returned"}</li>;
+
+        const title = textValue(item.title) ?? textValue(item.name) ?? textValue(item.action) ?? textValue(item.finding) ?? `Item ${index + 1}`;
+        const description = textValue(item.description) ?? textValue(item.observation) ?? textValue(item.rationale) ?? textValue(item.risk) ?? textValue(item.impact);
+        const severity = textValue(item.severity) ?? (kind === "action" ? textValue(item.priority) : null);
+        const area = textValue(item.department) ?? textValue(item.area);
+        const metrics = item.supporting_metrics ?? item.related_metrics;
+        const tone = severity ? toneFor(severity) : "neutral";
+
+        return (
+          <li className={`insight-card is-${tone}`} key={index}>
+            <div className="insight-card-topline">
+              <span className="insight-card-icon" aria-hidden="true">{kind === "action" ? "→" : kind === "risk" ? "!" : kind === "limitation" ? "i" : "•"}</span>
+              <strong>{title}</strong>
+              {severity ? <span className={`severity-badge is-${tone}`}>{labelFor(severity)}</span> : kind === "risk" ? <span className="severity-badge is-neutral">Unrated</span> : null}
+            </div>
+            {description ? <details className="insight-more"><summary>{kind === "action" ? "View rationale" : kind === "limitation" ? "View limitation" : "View details"}</summary><p>{description}</p></details> : null}
+            {(area || metrics !== undefined) ? (
+              <div className="insight-card-context">
+                {area ? <span className="insight-area">{area}</span> : null}
+                {metrics !== undefined ? <MetricChips value={metrics} /> : null}
+              </div>
+            ) : null}
+          </li>
+        );
       })}
     </ul>
   );
 }
 
-function JsonDetail({ label, value }: { label: string; value: Json }) {
+function SummaryFacts({ value }: { value: Json }) {
   if (Array.isArray(value)) {
-    const values = value.map((item) => textValue(item)).filter((item): item is string => item !== null);
-    return values.length ? <small>{label}: {values.join(", ")}</small> : null;
-  }
-  if (isRecord(value)) {
-    const values = Object.entries(value).flatMap(([key, item]) => {
+    const facts = value.flatMap((item) => {
+      if (isRecord(item)) {
+        const title = textValue(item.title) ?? textValue(item.name) ?? textValue(item.issue);
+        const detail = textValue(item.description) ?? textValue(item.message);
+        return title ? [{ title, detail }] : [];
+      }
       const text = textValue(item);
-      return text === null ? [] : [`${labelFor(key)}: ${text}`];
+      return text ? [{ title: text, detail: null }] : [];
     });
-    return values.length ? <small>{label}: {values.join(" / ")}</small> : null;
+    return facts.length ? <ul className="quality-summary-facts">{facts.map((fact, index) => <li key={`${fact.title}-${index}`}><strong>{fact.title}</strong>{fact.detail ? <span>{fact.detail}</span> : null}</li>)}</ul> : null;
   }
-  const text = textValue(value);
-  return text ? <small>{label}: {text}</small> : null;
-}
-
-function JsonExtraFields({ item }: { item: JsonRecord }) {
-  const known = new Set([
-    "title", "name", "action", "description", "observation", "rationale", "finding", "risk", "priority", "severity",
-    "department", "area", "supporting_metrics", "related_metrics",
-  ]);
-  return <>
-    {Object.entries(item).map(([key, value]) => value !== undefined && !known.has(key)
-      ? <JsonDetail key={key} label={labelFor(key)} value={value} />
-      : null)}
-  </>;
-}
-
-function SummaryObject({ value }: { value: Json }) {
-  if (Array.isArray(value)) return <JsonList value={value} emptyMessage="No data quality warnings returned." />;
-  if (isRecord(value)) {
-    const entries = Object.entries(value).filter(([, item]) => item !== undefined);
-    if (!entries.length) return <p className="insights-empty-note">No data quality warnings returned.</p>;
-    return <dl className="insights-summary-list">{entries.map(([key, item]) => (
-      <div key={key}><dt>{labelFor(key)}</dt><dd>{textValue(item) ?? (Array.isArray(item) ? item.map(textValue).filter(Boolean).join(", ") : "Details returned")}</dd></div>
-    ))}</dl>;
+  if (!isRecord(value)) {
+    const text = textValue(value);
+    return text ? <p className="quality-summary-text">{text}</p> : null;
   }
-  const text = textValue(value);
-  return text ? <p className="insights-summary-text">{text}</p> : <p className="insights-empty-note">No data quality warnings returned.</p>;
+  const entries = Object.entries(value).filter(([, item]) => item !== undefined);
+  if (!entries.length) return null;
+  return (
+    <dl className="quality-summary-facts">
+      {entries.map(([key, item]) => {
+        const values = item === undefined ? [] : displayValues(item);
+        const summary = values.length ? values.join(", ") : isRecord(item as Json) || Array.isArray(item) ? "Details available in issue list" : null;
+        return summary ? <div key={key}><dt>{labelFor(key)}</dt><dd>{summary}</dd></div> : null;
+      })}
+    </dl>
+  );
 }
 
-const statusLabels: Record<PersistedReportInsights["overall_status"], string> = {
-  healthy: "Healthy",
-  needs_attention: "Needs attention",
-  critical: "Critical",
-  insufficient_data: "Insufficient data",
-};
+const severityOrder = ["critical", "warning", "info", "other"] as const;
 
-export function ReportInsightsPanel({ insights }: ReportInsightsPanelProps) {
+function severityGroup(severity: string): (typeof severityOrder)[number] {
+  const tone = toneFor(severity);
+  if (tone === "critical" || tone === "warning" || tone === "info") return tone;
+  return "other";
+}
+
+function DataQualityIssues({ issues }: { issues: ReportDataQualityIssue[] }) {
+  if (!issues.length) return <p className="insights-empty-note">No data quality issues were returned.</p>;
+
+  const groups = severityOrder.flatMap((severity) => {
+    const entries = issues.filter((issue) => severityGroup(issue.severity) === severity);
+    return entries.length ? [{ severity, entries }] : [];
+  });
+
+  return (
+    <div className="quality-groups">
+      {groups.map(({ severity, entries }) => {
+        const bySource = new Map<string, ReportDataQualityIssue[]>();
+        for (const issue of entries) bySource.set(issue.source, [...(bySource.get(issue.source) ?? []), issue]);
+        const groupLabel = severity === "other" ? "Other" : severity === "info" ? "Informational" : labelFor(severity);
+        return (
+          <section className={`quality-group is-${severity}`} key={severity} aria-label={`${groupLabel}: ${entries.length} issues`}>
+            <h5><span className={`severity-badge is-${severity}`}>{groupLabel}</span><CountBadge count={entries.length} /></h5>
+            {[...bySource.entries()].map(([source, sourceIssues]) => (
+              <div className="quality-source-group" key={source}>
+                <h6>{labelFor(source)}</h6>
+                <ul>
+                  {sourceIssues.map((issue, index) => (
+                    <li key={`${issue.issue_type}-${issue.field ?? "source"}-${index}`}>
+                      <strong>{labelFor(issue.issue_type)}</strong>
+                      {issue.field ? <span>Field: {issue.field}</span> : null}
+                      {displayValues(issue.affected_metrics).length ? <MetricChips value={issue.affected_metrics} /> : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function InsightSection({ title, count, children, className = "" }: { title: string; count?: number; children: ReactNode; className?: string }) {
+  return (
+    <section className={`insights-subsection ${className}`}>
+      <div className="insights-subsection-heading"><h4>{title}</h4>{count !== undefined ? <CountBadge count={count} /> : null}</div>
+      {children}
+    </section>
+  );
+}
+
+export function ReportInsightsPanel({ insights, qualityIssues }: ReportInsightsPanelProps) {
+  if (!insights) {
+    return <section className="report-insights" aria-labelledby="report-insights-title"><div className="report-insights-heading"><h3 id="report-insights-title">Executive insights</h3></div><p className="insights-empty-note">No AI-generated insights were returned for this report.</p></section>;
+  }
+
+  const findingsCount = Array.isArray(insights.key_findings) ? insights.key_findings.length : insights.key_findings === null ? 0 : 1;
+  const risksCount = Array.isArray(insights.risks) ? insights.risks.length : insights.risks === null ? 0 : 1;
+  const actionsCount = Array.isArray(insights.recommendations) ? insights.recommendations.length : insights.recommendations === null ? 0 : 1;
+
   return (
     <section className="report-insights" aria-labelledby="report-insights-title">
       <div className="report-insights-heading">
-        <div><div className="section-kicker">AI-GENERATED INSIGHTS</div><h3 id="report-insights-title">Executive insights</h3></div>
-        {insights ? <span className={`insights-status is-${insights.overall_status}`}>{statusLabels[insights.overall_status]}</span> : null}
+        <div><div className="section-kicker">AI-GENERATED INSIGHTS</div><h3 id="report-insights-title">What matters this period</h3></div>
+        <span className={`insights-status is-${insights.overall_status}`}><span aria-hidden="true" />{statusLabels[insights.overall_status]}</span>
       </div>
-      {!insights ? <p className="insights-empty-note">No AI-generated insights were returned for this report.</p> : <>
-        <p className="insights-executive-summary">{insights.executive_summary || "No executive summary returned."}</p>
-        <div className="insights-section-grid">
-          <section className="insights-subsection"><h4>Key findings</h4><JsonList value={insights.key_findings} emptyMessage="No key findings returned." /></section>
-          <section className="insights-subsection"><h4>Operational risks and anomalies</h4><JsonList value={insights.risks} emptyMessage="No risks returned." /></section>
-          <section className="insights-subsection"><h4>Recommended actions</h4><JsonList value={insights.recommendations} emptyMessage="No recommendations returned." /></section>
-          <section className="insights-subsection"><h4>Report limitations</h4><JsonList value={insights.limitations} emptyMessage="No limitations returned." /></section>
-          <section className="insights-subsection"><h4>Data quality warnings</h4><SummaryObject value={insights.data_quality_summary} /></section>
-        </div>
-      </>}
+      <div className="insights-executive-summary"><span className="summary-label">EXECUTIVE SUMMARY</span><p>{insights.executive_summary || "No executive summary returned."}</p></div>
+
+      <div className="insights-section-grid">
+        <InsightSection title="Key findings" count={findingsCount}>
+          <InsightCards value={insights.key_findings} kind="finding" />
+        </InsightSection>
+        <InsightSection title="Risks and anomalies" count={risksCount} className="is-risk-section">
+          <InsightCards value={insights.risks} kind="risk" />
+        </InsightSection>
+        <InsightSection title="Recommended actions" count={actionsCount} className="is-action-section">
+          <InsightCards value={insights.recommendations} kind="action" />
+        </InsightSection>
+        <InsightSection title="Report limitations">
+          <InsightCards value={insights.limitations} kind="limitation" />
+        </InsightSection>
+        <InsightSection title="Data quality" count={qualityIssues.length} className="is-quality-section">
+          <SummaryFacts value={insights.data_quality_summary} />
+          <DataQualityIssues issues={qualityIssues} />
+        </InsightSection>
+      </div>
     </section>
   );
 }
