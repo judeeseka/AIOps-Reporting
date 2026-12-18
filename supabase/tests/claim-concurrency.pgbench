@@ -1,0 +1,12 @@
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', :'owner_id', true);
+SELECT public.claim_report_run(
+  'custom',
+  '2026-05-01',
+  '2026-05-02',
+  '{"department":null,"status":null}'::jsonb,
+  false,
+  'pgbench-claim-' || :client_id
+);
+COMMIT;
